@@ -18,8 +18,10 @@ fallocate -v -l "${IMAGE_SIZE}" "${IMAGE}" # 3,800,000,000 bytes
 
 parted -s "${IMAGE}" mklabel msdos
 parted -s "${IMAGE}" mkpart primary fat32 -- 4MiB 32MiB # 28 MiB (29,360,128 bytes)
-parted -s "${IMAGE}" mkpart primary ext2 -- 32MiB -1
-parted -s "${IMAGE}" set 2 boot on
+parted -s "${IMAGE}" mkpart primary fat32 -- 32MiB 544MiB # 512 MiB
+parted -s "${IMAGE}" mkpart primary ext2 -- 544MiB -1
+parted -s "${IMAGE}" set 2 esp on
+parted -s "${IMAGE}" set 3 boot on
 
 # Create empty FAT partition
 rm -f vfat.img
