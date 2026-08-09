@@ -139,6 +139,15 @@ cp -rv --preserve=mode ../2nd-stage-files/pre-2nd-stage-files-"${ARCH}"/* debian
 # Ensure there is no proc -> /proc symlink
 rm -v debian/proc || :
 
+# Make a fat32 filesystem as ESP
+rm -f debian/esp.img
+fallocate -l 224MiB debian/esp.img
+mkfs.vfat -n ESP debian/esp.img
+
+# Mount ESP
+mkdir -p debian/efi
+/usr/bin/mount -t vfat debian/esp.img debian/efi
+
 # Copy ARM emulation stuff
 cp -v /usr/bin/qemu-*-static debian/usr/bin || :
 
@@ -184,6 +193,9 @@ EOF
 # Remove ARM emulation stuff again
 rm -v debian/usr/bin/qemu-*-static || :
 
+# Unmount ESP again
+/usr/bin/umount debian/efi
+
 # Remove ssh host keys, they will be generated on first boot by generate-ssh-host-keys.service
 rm -v debian/etc/ssh/ssh_host_*_key* || :
 
@@ -201,17 +213,22 @@ ln -sf /run/systemd/resolve/stub-resolv.conf debian/etc/resolv.conf
 # List all files
 find debian ! -type d -printf "/%P\n" | sort > files.txt
 
+# Move out list of installed versions
 mv debian/tmp/versions.csv versions.csv
 
+# Move out ESP image
+mv debian/esp.img esp.img
+
 # Make a ext4 filesystem of this and put it into the image
-# >>> ((3800000000 - 32 * 1024 * 1024) // (1024 * 1024)) * (1024 * 1024)
-# 3765436416
+# >>> ((3800000000 - 256 * 1024 * 1024) // (1024 * 1024)) * (1024 * 1024)
+# 3530555392
 rm -f ext4.img
-fallocate -l 3765436416 ext4.img
+fallocate -l 3530555392 ext4.img
 mkfs.ext4 -L rootfs -d debian ext4.img
-pigz ext4.img
+cat esp.img ext4.img > debian.img
+pigz debian.img
 
 mkdir -p "${ARTIFACTS_DIR:-/artifacts}"
 cp -v files.txt "${ARTIFACTS_DIR:-/artifacts}/${OS}-${DIST}-${ARCH}-${PASSWORD}.bin.gz.files.txt"
 cp -v versions.csv "${ARTIFACTS_DIR:-/artifacts}/${OS}-${DIST}-${ARCH}-${PASSWORD}.bin.gz.versions.csv"
-cp -v ext4.img.gz "${ARTIFACTS_DIR:-/artifacts}/${OS}-${DIST}-${ARCH}-${PASSWORD}.bin.gz"
+cp -v debian.img.gz "${ARTIFACTS_DIR:-/artifacts}/${OS}-${DIST}-${ARCH}-${PASSWORD}.bin.gz"
