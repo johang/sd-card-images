@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+echo "Removing kernel version $1 from systemd-boot..."
+kernel-install -v remove "$1"

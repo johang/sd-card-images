@@ -1,0 +1,1 @@
+DPkg::Post-Invoke { "if [ -f /usr/lib/systemd/boot/efi/systemd-bootarm.efi ]; then mkdir -p /efi/EFI/BOOT && cp -f /usr/lib/systemd/boot/efi/systemd-bootarm.efi /efi/EFI/BOOT/BOOTARM.EFI; fi"; };

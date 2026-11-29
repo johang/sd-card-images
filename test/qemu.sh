@@ -25,7 +25,8 @@ LOOP1=$(losetup -f -P --show image.bin) && {
     trap 'losetup -d "${LOOP1}"' ERR
     sleep 1
     fsck.vfat -p -f "${LOOP1}p1"
-    fsck.ext4 -p -f "${LOOP1}p2"
+    fsck.vfat -p -f "${LOOP1}p2"
+    fsck.ext4 -p -f "${LOOP1}p3"
     trap '-' ERR
     losetup -d "${LOOP1}"
 }
@@ -34,15 +35,16 @@ LOOP1=$(losetup -f -P --show image.bin) && {
 fallocate -l 8GB image.bin
 
 # Extend second partition
-parted -s -a opt image.bin "resizepart 2 100%"
+parted -s -a opt image.bin "resizepart 3 100%"
 
 # Check integrity again
 LOOP2=$(losetup -f -P --show image.bin) && {
     trap 'losetup -d "${LOOP2}"' ERR
     sleep 1
     fsck.vfat -p -f "${LOOP2}p1"
-    fsck.ext4 -p -f "${LOOP2}p2"
-    resize2fs "${LOOP2}p2"
+    fsck.vfat -p -f "${LOOP2}p2"
+    fsck.ext4 -p -f "${LOOP2}p3"
+    resize2fs "${LOOP2}p3"
     trap '-' ERR
     losetup -d "${LOOP2}"
 }
@@ -117,8 +119,8 @@ set -ex
 systemctl is-system-running --wait
 
 # Resize root filesystem
-[ ! -e /dev/sda2 ] || resize2fs /dev/sda2 # For i386
-[ ! -e /dev/vda2 ] || resize2fs /dev/vda2 # For armhf/arm64
+[ ! -e /dev/sda3 ] || resize2fs /dev/sda3 # For i386
+[ ! -e /dev/vda3 ] || resize2fs /dev/vda3 # For armhf/arm64
 
 # Install updates
 export DEBIAN_FRONTEND=noninteractive
