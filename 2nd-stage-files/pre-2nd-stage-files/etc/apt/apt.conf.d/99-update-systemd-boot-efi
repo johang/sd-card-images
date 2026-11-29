@@ -1,0 +1,1 @@
+DPkg::Post-Invoke { "if [ -x /usr/local/sbin/update-systemd-boot-efi ]; then /usr/local/sbin/update-systemd-boot-efi; fi"; };

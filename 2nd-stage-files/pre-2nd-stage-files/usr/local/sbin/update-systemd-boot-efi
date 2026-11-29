@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+
+EFI_MOUNT="/efi"
+SRC_DIR="/usr/lib/systemd/boot/efi"
+DST_DIR="$EFI_MOUNT/EFI/BOOT"
+
+# Ensure /efi is actually mounted before doing anything
+if ! mountpoint -q "$EFI_MOUNT"; then
+    echo "Warning: $EFI_MOUNT is not mounted, skipping systemd-boot EFI update." >&2
+    exit 0
+fi
+
+update_efi() {
+    src="$1"
+    dst="$2"
+
+    # Skip quietly if this architecture's binary isn't installed
+    [ -f "$src" ] || return 0
+
+    # Copy only if destination is missing or differs byte-for-byte
+    if ! cmp -s "$src" "$dst"; then
+        mkdir -p "$(dirname "$dst")"
+        cp -f "$src" "$dst"
+        echo "Updated $dst from $src"
+    fi
+}
+
+update_efi "$SRC_DIR/systemd-bootaa64.efi" "$DST_DIR/BOOTAA64.EFI"
+update_efi "$SRC_DIR/systemd-bootarm.efi"  "$DST_DIR/BOOTARM.EFI"
