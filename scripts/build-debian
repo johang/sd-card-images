@@ -52,6 +52,17 @@ ubuntu-*)
 	;;
 esac
 
+# Decide boot method
+case "${OS}-${DIST}" in
+debian-*|ubuntu-jammy|ubuntu-noble)
+	BOOT_MENU="u-boot-menu"
+	;;
+ubuntu-*)
+	# Modern Ubuntu kernels have EFI stub
+	BOOT_MENU="systemd-boot-efi"
+	;;
+esac
+
 # Create fresh empty directory
 TMP=$(mktemp -d -p "${PWD}" tmp-XXXXXX)
 trap 'rm -rf "${TMP}"' EXIT INT TERM
@@ -66,14 +77,13 @@ debootstrap \
   --include=\
 netbase,\
 net-tools,\
-u-boot-menu,\
-u-boot-tools,\
 initramfs-tools,\
 openssh-server,\
 nano,\
 systemd,\
 systemd-sysv,\
-e2fsprogs \
+e2fsprogs,\
+"${BOOT_MENU}" \
   "${TARGET}" \
   debian \
   "${URL}" \

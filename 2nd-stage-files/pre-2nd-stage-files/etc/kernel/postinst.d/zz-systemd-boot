@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+echo "Adding kernel version $1 to systemd-boot..."
+kernel-install -v add "$1" "$2"
