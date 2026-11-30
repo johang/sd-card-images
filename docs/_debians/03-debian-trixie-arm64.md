@@ -3,6 +3,6 @@
 os: debian
 dist: trixie
 arch: arm64
-name: Debian stable/13.7 ("trixie")
+name: Debian stable/13.8 ("trixie")
 exp: False
 ---
