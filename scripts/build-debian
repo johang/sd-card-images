@@ -43,6 +43,15 @@ debian-*-rc-buggy|debian-*-experimental)
 	;;
 esac
 
+case "${OS}-${DIST}" in
+debian-*|ubuntu-jammy|ubuntu-noble)
+	KERNEL_FIRMWARE=
+	;;
+ubuntu-*)
+	KERNEL_FIRMWARE=linux-firmware-minimal
+	;;
+esac
+
 # Create fresh empty directory
 TMP=$(mktemp -d -p "${PWD}" tmp-XXXXXX)
 trap 'rm -rf "${TMP}"' EXIT INT TERM
@@ -153,7 +162,7 @@ export U_BOOT_ROOT="root=LABEL=rootfs"
 
 /usr/bin/apt-get update
 /usr/bin/apt-get -y upgrade
-/usr/bin/apt-get -y --no-install-recommends ${KERNELSUITE} install "${KERNEL}"
+/usr/bin/apt-get -y --no-install-recommends ${KERNELSUITE} install "${KERNEL}" ${KERNEL_FIRMWARE}
 /usr/bin/apt-get -y install systemd-timesyncd || :
 /usr/bin/apt-get -y install systemd-resolved || :
 /usr/bin/apt-get clean
