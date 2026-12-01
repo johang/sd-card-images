@@ -15,7 +15,11 @@ jobs:
     strategy:
       matrix:
         include:
+          # Debian/Ubuntu version matrix setup starts here
           # Debian armhf
+          - boot: boot-qemu_arm_virt
+            debian: debian-bookworm-armhf
+            debian_index: /index-debians-armhf.txt
           - boot: boot-qemu_arm_virt
             debian: debian-trixie-armhf
             debian_index: /index-debians-armhf.txt
@@ -25,7 +29,13 @@ jobs:
           - boot: boot-qemu_arm_virt
             debian: debian-sid-armhf
             debian_index: /index-debians-armhf.txt
+          - boot: boot-qemu_arm_virt
+            debian: debian-experimental-armhf
+            debian_index: /index-debians-armhf.txt
           # Debian arm64
+          - boot: boot-qemu_aarch64_virt
+            debian: debian-bookworm-arm64
+            debian_index: /index-debians-arm64.txt
           - boot: boot-qemu_aarch64_virt
             debian: debian-trixie-arm64
             debian_index: /index-debians-arm64.txt
@@ -35,13 +45,36 @@ jobs:
           - boot: boot-qemu_aarch64_virt
             debian: debian-sid-arm64
             debian_index: /index-debians-arm64.txt
-          # Ubuntu arm64
           - boot: boot-qemu_aarch64_virt
-            debian: ubuntu-jammy-arm64
+            debian: debian-experimental-arm64
             debian_index: /index-debians-arm64.txt
+          # Ubuntu armhf
+          - boot: boot-qemu_arm_virt
+            debian: ubuntu-noble-armhf
+            debian_index: /index-debians-armhf.txt
+          - boot: boot-qemu_arm_virt
+            debian: ubuntu-resolute-armhf
+            debian_index: /index-debians-armhf.txt
+          - boot: boot-qemu_arm_virt
+            debian: ubuntu-stonking-armhf
+            debian_index: /index-debians-armhf.txt
+          - boot: boot-qemu_arm_virt
+            debian: ubuntu-tenacious-armhf
+            debian_index: /index-debians-armhf.txt
+          # Ubuntu arm64
           - boot: boot-qemu_aarch64_virt
             debian: ubuntu-noble-arm64
             debian_index: /index-debians-arm64.txt
+          - boot: boot-qemu_aarch64_virt
+            debian: ubuntu-resolute-arm64
+            debian_index: /index-debians-arm64.txt
+          - boot: boot-qemu_aarch64_virt
+            debian: ubuntu-stonking-arm64
+            debian_index: /index-debians-arm64.txt
+          - boot: boot-qemu_aarch64_virt
+            debian: ubuntu-tenacious-arm64
+            debian_index: /index-debians-arm64.txt
+          # Debian/Ubuntu version matrix setup ends here
       fail-fast: false
 
     env:

@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+
+import csv
+from pathlib import Path
+
+
+START_MARKER = "# Debian/Ubuntu version matrix setup starts here"
+END_MARKER = "# Debian/Ubuntu version matrix setup ends here"
+
+
+# (OS, Dist) pairs known to fail tests; never included in the workflows
+BLACKLIST = {
+    ("ubuntu", "jammy"),
+}
+
+
+def read_debians(filename):
+    with filename.open(newline="") as f:
+        return [row for row in csv.DictReader(f) if (row["OS"], row["Dist"]) not in BLACKLIST]
+
+
+def replace_matrix(filename, entries):
+    lines = filename.read_text().splitlines()
+    start = next(i for i, line in enumerate(lines) if START_MARKER in line)
+    end = next(i for i in range(start + 1, len(lines)) if END_MARKER in lines[i])
+
+    indentation = lines[start][: len(lines[start]) - len(lines[start].lstrip())]
+    generated = [indentation + START_MARKER]
+    generated.extend(entries)
+    generated.append(indentation + END_MARKER)
+    filename.write_text("\n".join(lines[:start] + generated + lines[end + 1 :]) + "\n")
+
+
+def test_entries(debians):
+    entries = []
+    current_group = None
+
+    for row in debians:
+        if row["Arch"] != "arm64":
+            continue
+
+        group = row["OS"]
+        if group != current_group:
+            entries.append(f"          # {group.capitalize()} arm64")
+            current_group = group
+
+        entries.extend(
+            [
+                "          - os: " + row["OS"],
+                "            suite: " + row["Dist"],
+                "            arch: " + row["Arch"],
+            ]
+        )
+
+    return entries
+
+
+def prebuilt_entries(debians):
+    entries = []
+    groups = {}
+    for row in debians:
+        groups.setdefault((row["OS"], row["Arch"]), []).append(row)
+
+    for (os, arch), rows in groups.items():
+        entries.append(f"          # {os.capitalize()} {arch}")
+        for row in rows:
+            boot = {
+                "armhf": "boot-qemu_arm_virt",
+                "arm64": "boot-qemu_aarch64_virt",
+            }[arch]
+            entries.extend(
+                [
+                    "          - boot: " + boot,
+                    "            debian: " + "-".join((row["OS"], row["Dist"], row["Arch"])),
+                    "            debian_index: /index-debians-" + arch + ".txt",
+                ]
+            )
+
+    return entries
+
+
+def main():
+    root = Path(__file__).resolve().parent.parent
+    debians = read_debians(root / "debians.csv")
+
+    replace_matrix(root / ".github/workflows/test.yml", test_entries(debians))
+    replace_matrix(root / ".github/workflows/prebuilt.yml", prebuilt_entries(debians))
+
+
+if __name__ == "__main__":
+    main()
