@@ -54,7 +54,7 @@ esac
 
 # Decide boot method
 case "${OS}-${DIST}" in
-debian-*|ubuntu-jammy|ubuntu-noble)
+debian-*|ubuntu-jammy|ubuntu-noble|ubuntu-resolute)
 	BOOT_MENU="u-boot-menu"
 	;;
 ubuntu-*)
