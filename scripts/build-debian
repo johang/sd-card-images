@@ -212,6 +212,7 @@ rm -v debian/usr/bin/qemu-*-static || :
 /usr/bin/umount debian/efi
 
 # Unmount sysfs again
+mount
 /usr/bin/umount -l debian/sys
 sleep 5
 mount
