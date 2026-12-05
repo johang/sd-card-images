@@ -119,8 +119,8 @@ set -ex
 systemctl is-system-running --wait
 
 # Resize root filesystem
-[ ! -e /dev/sda2 ] || resize2fs /dev/sda2 # For i386
-[ ! -e /dev/vda2 ] || resize2fs /dev/vda2 # For armhf/arm64
+[ ! -e /dev/sda3 ] || resize2fs /dev/sda3 # For i386
+[ ! -e /dev/vda3 ] || resize2fs /dev/vda3 # For armhf/arm64
 
 # Install updates
 export DEBIAN_FRONTEND=noninteractive
