@@ -233,6 +233,12 @@ jobs:
           - os: ubuntu
             suite: resolute
             arch: arm64
+          - os: ubuntu
+            suite: stonking
+            arch: arm64
+          - os: ubuntu
+            suite: tenacious
+            arch: arm64
       fail-fast: false
 
     steps:
