@@ -25,7 +25,8 @@ LOOP1=$(losetup -f -P --show image.bin) && {
     trap 'losetup -d "${LOOP1}"' ERR
     sleep 1
     fsck.vfat -p -f "${LOOP1}p1"
-    fsck.ext4 -p -f "${LOOP1}p2"
+    fsck.vfat -p -f "${LOOP1}p2"
+    fsck.ext4 -p -f "${LOOP1}p3"
     trap '-' ERR
     losetup -d "${LOOP1}"
 }
@@ -34,15 +35,16 @@ LOOP1=$(losetup -f -P --show image.bin) && {
 fallocate -l 8GB image.bin
 
 # Extend second partition
-parted -s -a opt image.bin "resizepart 2 100%"
+parted -s -a opt image.bin "resizepart 3 100%"
 
 # Check integrity again
 LOOP2=$(losetup -f -P --show image.bin) && {
     trap 'losetup -d "${LOOP2}"' ERR
     sleep 1
     fsck.vfat -p -f "${LOOP2}p1"
-    fsck.ext4 -p -f "${LOOP2}p2"
-    resize2fs "${LOOP2}p2"
+    fsck.vfat -p -f "${LOOP2}p2"
+    fsck.ext4 -p -f "${LOOP2}p3"
+    resize2fs "${LOOP2}p3"
     trap '-' ERR
     losetup -d "${LOOP2}"
 }
