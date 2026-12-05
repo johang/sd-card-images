@@ -172,6 +172,7 @@ jobs:
                              pigz \
                              pwgen \
                              qemu-system-arm \
+                             qemu-user-static \
                              ssh \
                              sshpass \
                              ubuntu-keyring
@@ -251,6 +252,7 @@ jobs:
                              pigz \
                              pwgen \
                              qemu-system-arm \
+                             qemu-user-static \
                              ssh \
                              sshpass \
                              ubuntu-keyring
