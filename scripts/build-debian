@@ -74,6 +74,7 @@ debootstrap \
   --verbose \
   --variant=minbase \
   --foreign \
+  --components=main,universe \
   --include=\
 netbase,\
 net-tools,\
