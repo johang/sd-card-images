@@ -76,7 +76,7 @@ jobs:
         retention-days: 1
 
   test-debian-arm64:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     needs: build-boot-arm64
     name: Build/test ${{ matrix.os }} ${{ matrix.arch }} ${{ matrix.suite }} (arm64)
 
