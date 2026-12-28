@@ -7,7 +7,6 @@ RUN apt-get update && \
                     debian-archive-keyring \
                     ca-certificates \
                     qemu-user \
-                    qemu-user-static \
                     qemu-system-arm \
                     qemu-system-x86 \
                     device-tree-compiler \
